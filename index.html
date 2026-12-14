@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Clinic Payment Matcher</title>
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<header class="app-header">
+  <div class="container">
+    <div class="brand">Clinic Payment Matcher</div>
+    <div class="privacy-note">🔒 Your files never leave this browser. Nothing is uploaded or saved.</div>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="card" id="load-card">
+    <h2>Phase 1 build &mdash; review screen</h2>
+    <p>The landing page and CSV upload come in later phases. For now, load the bundled sample data to exercise the matching engine and review screen.</p>
+    <button class="btn btn-primary" id="load-sample-btn">Load sample clinic data</button>
+    <span id="load-status" class="reason"></span>
+  </section>
+
+  <section class="card" id="review-card" style="display:none;">
+    <div class="toolbar">
+      <h2 style="margin:0;">Review</h2>
+      <div class="row-actions">
+        <button class="btn" id="undo-btn" disabled>Undo last action</button>
+        <button class="btn btn-danger" id="reset-btn">Reset</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="matched">Matched <span class="tab-count" id="count-matched">0</span></button>
+      <button class="tab-btn" data-tab="review">Needs review <span class="tab-count" id="count-review">0</span></button>
+      <button class="tab-btn" data-tab="unmatched">Unmatched <span class="tab-count" id="count-unmatched">0</span></button>
+    </div>
+
+    <div class="tab-panel active" id="panel-matched"></div>
+    <div class="tab-panel" id="panel-review"></div>
+    <div class="tab-panel" id="panel-unmatched"></div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/sample-data.js"></script>
+<script src="js/matching.js"></script>
+<script src="js/state.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
