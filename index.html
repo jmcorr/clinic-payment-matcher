@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Match bank deposits to invoices automatically, right in your browser. Nothing is uploaded or saved." />
 <title>Clinic Payment Matcher</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232f6fed'/%3E%3Cpath d='M30 55 L45 70 L72 35' stroke='white' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -14,18 +16,26 @@
   </div>
 </header>
 
+<section class="hero">
+  <div class="container hero-inner">
+    <h1>Stop matching bank deposits to invoices by hand.</h1>
+    <p class="hero-sub">Upload your clinic's invoice list and bank statement, and get every deposit matched, flagged, or explained in seconds &mdash; entirely in your browser.</p>
+    <div class="hero-cta">
+      <button class="btn btn-primary btn-large" id="load-sample-btn">Try with sample clinic data</button>
+      <span id="load-status" class="reason"></span>
+    </div>
+    <p class="hero-note">Want to test uploading your own files first? Download the sample CSVs:
+      <a href="data/sample_invoices.csv" download>sample_invoices.csv</a> &middot;
+      <a href="data/sample_bank_statement.csv" download>sample_bank_statement.csv</a>
+    </p>
+  </div>
+</section>
+
 <main class="container">
 
   <section class="card" id="load-card">
-    <h2>Get started</h2>
-    <p>The full landing page comes in a later phase. For now:</p>
-    <div class="row-actions" style="margin-bottom:10px;">
-      <button class="btn btn-primary" id="load-sample-btn">Load sample clinic data</button>
-      <span id="load-status" class="reason"></span>
-    </div>
-    <p class="reason">Or test the upload path with your own files (or the sample CSVs:
-      <a href="data/sample_invoices.csv" download>sample_invoices.csv</a>,
-      <a href="data/sample_bank_statement.csv" download>sample_bank_statement.csv</a>):</p>
+    <h2>Upload your own files</h2>
+    <p class="reason">Every bank exports differently, so you'll confirm the column mapping and number/date format before anything is matched.</p>
 
     <div id="upload-controls" class="row-actions">
       <label class="btn btn-small">Choose invoices CSV<input type="file" id="invoices-file-input" accept=".csv" style="display:none;" /></label>
@@ -69,6 +79,8 @@
     <div class="tab-panel" id="panel-review"></div>
     <div class="tab-panel" id="panel-unmatched"></div>
   </section>
+
+  <footer class="site-footer">Clinic Payment Matcher &mdash; a static, browser-only demo. No data is uploaded, transmitted, or stored anywhere.</footer>
 
 </main>
 

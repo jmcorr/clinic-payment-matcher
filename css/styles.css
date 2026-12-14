@@ -66,6 +66,61 @@ main {
   padding: 24px 0 64px;
 }
 
+.hero {
+  background: linear-gradient(135deg, #eaf1ff 0%, #f6f7f9 70%);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hero-inner {
+  padding: 48px 20px 40px;
+  text-align: center;
+  max-width: 760px;
+}
+
+.hero h1 {
+  font-size: 2rem;
+  line-height: 1.25;
+  margin: 0 0 14px;
+}
+
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--color-text-muted);
+  margin: 0 auto 24px;
+  max-width: 640px;
+}
+
+.hero-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.btn-large {
+  padding: 14px 28px;
+  font-size: 1.05rem;
+  border-radius: 10px;
+}
+
+.hero-note {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.hero-note a {
+  color: var(--color-primary);
+}
+
+.site-footer {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  padding: 24px 0 8px;
+}
+
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -410,6 +465,21 @@ th {
   font-size: 0.75rem;
   color: var(--color-text-muted);
   font-style: italic;
+}
+
+@media (max-width: 480px) {
+  .hero-inner {
+    padding: 36px 16px 28px;
+  }
+  .hero h1 {
+    font-size: 1.5rem;
+  }
+  .hero-sub {
+    font-size: 0.95rem;
+  }
+  .btn-large {
+    width: 100%;
+  }
 }
 
 @media (max-width: 720px) {
