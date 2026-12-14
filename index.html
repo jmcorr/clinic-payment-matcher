@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Match bank deposits to invoices automatically, right in your browser. Nothing is uploaded or saved." />
+<title>Clinic Payment Matcher</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232f6fed'/%3E%3Cpath d='M30 55 L45 70 L72 35' stroke='white' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<header class="app-header">
+  <div class="container">
+    <div class="brand">Clinic Payment Matcher</div>
+    <div class="privacy-note">🔒 Your files never leave this browser. Nothing is uploaded or saved.</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <h1>Stop matching bank deposits to invoices by hand.</h1>
+    <p class="hero-sub">Upload your clinic's invoice list and bank statement, and get every deposit matched, flagged, or explained in seconds &mdash; entirely in your browser.</p>
+    <div class="hero-cta">
+      <button class="btn btn-primary btn-large" id="load-sample-btn">Try with sample clinic data</button>
+      <span id="load-status" class="reason"></span>
+    </div>
+    <p class="hero-note">Want to test uploading your own files first? Download the sample CSVs:
+      <a href="data/sample_invoices.csv" download>sample_invoices.csv</a> &middot;
+      <a href="data/sample_bank_statement.csv" download>sample_bank_statement.csv</a>
+    </p>
+  </div>
+</section>
+
+<main class="container">
+
+  <section class="card" id="load-card">
+    <h2>Upload your own files</h2>
+    <p class="reason">Every bank exports differently, so you'll confirm the column mapping and number/date format before anything is matched.</p>
+
+    <div id="upload-controls" class="row-actions">
+      <label class="btn btn-small">Choose invoices CSV<input type="file" id="invoices-file-input" accept=".csv" style="display:none;" /></label>
+      <span id="invoices-file-name" class="reason"></span>
+      <label class="btn btn-small">Choose bank statement CSV<input type="file" id="bank-file-input" accept=".csv" style="display:none;" /></label>
+      <span id="bank-file-name" class="reason"></span>
+    </div>
+
+    <div id="mapping-section" style="display:none; margin-top:16px;">
+      <div id="invoices-mapping"></div>
+      <div id="bank-mapping"></div>
+      <div id="import-errors"></div>
+      <button class="btn btn-primary" id="import-btn" style="margin-top:10px;">Import and match</button>
+    </div>
+  </section>
+
+  <section class="card" id="dashboard-card" style="display:none;">
+    <div class="toolbar">
+      <h2 style="margin:0;">Dashboard</h2>
+      <button class="btn btn-primary" id="export-btn">Export reconciled CSV</button>
+    </div>
+    <div id="dashboard-content"></div>
+  </section>
+
+  <section class="card" id="review-card" style="display:none;">
+    <div class="toolbar">
+      <h2 style="margin:0;">Review</h2>
+      <div class="row-actions">
+        <button class="btn" id="undo-btn" disabled>Undo last action</button>
+        <button class="btn btn-danger" id="reset-btn">Reset</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="matched">Matched <span class="tab-count" id="count-matched">0</span></button>
+      <button class="tab-btn" data-tab="review">Needs review <span class="tab-count" id="count-review">0</span></button>
+      <button class="tab-btn" data-tab="unmatched">Unmatched <span class="tab-count" id="count-unmatched">0</span></button>
+    </div>
+
+    <div class="tab-panel active" id="panel-matched"></div>
+    <div class="tab-panel" id="panel-review"></div>
+    <div class="tab-panel" id="panel-unmatched"></div>
+  </section>
+
+  <footer class="site-footer">Clinic Payment Matcher &mdash; a static, browser-only demo. No data is uploaded, transmitted, or stored anywhere.</footer>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/parsing.js"></script>
+<script src="js/sample-data.js"></script>
+<script src="js/matching.js"></script>
+<script src="js/state.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

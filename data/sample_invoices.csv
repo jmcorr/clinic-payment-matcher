@@ -1,0 +1,41 @@
+Invoice Number,Payer,Invoice Date,Amount
+INV1001,Carla Whitfeather,01/10/2025,120.00
+INV1002,Desmond Okafor-Lee,01/12/2025,85.50
+INV1003,Fiona Marchetti,01/14/2025,310.00
+INV1004,Horizon Care Insurance,01/16/2025,460.75
+INV1005,Greta Lindqvist,01/18/2025,75.00
+INV1006,Hassan Al-Rashidi,01/20/2025,198.40
+INV1007,Bluebell Mutual Insurance,01/22/2025,525.00
+INV1008,Imani Okonkwo-Reyes,01/24/2025,142.25
+INV1009,Lukas Hofstadter,01/26/2025,260.00
+INV1010,Jordan Ashworth,02/10/2025,187.32
+INV1011,Nadia Belmonte,01/30/2025,99.99
+INV1012,Omar Castellanos,02/01/2025,215.60
+INV1013,Lighthouse Health Plan,02/03/2025,610.00
+INV1014,Quinn Delacroix-Mbeki,02/05/2025,155.00
+INV1015,Priya Kinsale,01/20/2025,150.00
+INV1016,Marco Delvecchio,02/05/2025,150.00
+INV1017,Rosalind Featherstone,02/07/2025,320.50
+INV1018,Pinecrest Assurance,02/09/2025,475.00
+INV1019,Soren Vanterpool,02/11/2025,88.75
+INV1020,Elena Vasquez-Thorn,02/15/2025,500.00
+INV1021,Marisol Tanaka-Byrne,02/12/2025,134.00
+INV1022,Thaddeus Okwuosa,02/13/2025,410.25
+INV1023,Wren Castellano,02/16/2025,65.00
+INV1024,Horizon Care Insurance,02/18/2025,390.00
+INV1025,Takeshi Nakamori,02/20/2025,240.00
+INV1026,Giselle Montenegro,02/22/2025,175.00
+INV1027,Pinecrest Assurance,02/24/2025,540.00
+INV1028,Dmitri Volkonsky,02/26/2025,220.00
+INV1030,Yusuf Kattan,03/15/2025,160.00
+INV1031,Zahra Okonjo,02/20/2025,210.00
+INV1032,Bianca Moretti-Suh,01/15/2025,275.00
+INV1033,Caspian Oyelaran,11/01/2024,340.00
+INV1034,Golden Shield Health Insurance,03/25/2025,180.00
+INV2001,Golden Shield Health Insurance,01/05/2025,220.00
+INV2002,Golden Shield Health Insurance,01/18/2025,175.50
+INV2003,Golden Shield Health Insurance,02/02/2025,310.00
+INV2004,Golden Shield Health Insurance,02/14/2025,95.25
+INV2005,Golden Shield Health Insurance,02/27/2025,410.00
+INV2006,Golden Shield Health Insurance,03/05/2025,150.75
+INV2007,Golden Shield Health Insurance,03/10/2025,238.50
