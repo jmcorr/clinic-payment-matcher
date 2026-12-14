@@ -17,10 +17,37 @@
 <main class="container">
 
   <section class="card" id="load-card">
-    <h2>Phase 1 build &mdash; review screen</h2>
-    <p>The landing page and CSV upload come in later phases. For now, load the bundled sample data to exercise the matching engine and review screen.</p>
-    <button class="btn btn-primary" id="load-sample-btn">Load sample clinic data</button>
-    <span id="load-status" class="reason"></span>
+    <h2>Get started</h2>
+    <p>The full landing page comes in a later phase. For now:</p>
+    <div class="row-actions" style="margin-bottom:10px;">
+      <button class="btn btn-primary" id="load-sample-btn">Load sample clinic data</button>
+      <span id="load-status" class="reason"></span>
+    </div>
+    <p class="reason">Or test the upload path with your own files (or the sample CSVs:
+      <a href="data/sample_invoices.csv" download>sample_invoices.csv</a>,
+      <a href="data/sample_bank_statement.csv" download>sample_bank_statement.csv</a>):</p>
+
+    <div id="upload-controls" class="row-actions">
+      <label class="btn btn-small">Choose invoices CSV<input type="file" id="invoices-file-input" accept=".csv" style="display:none;" /></label>
+      <span id="invoices-file-name" class="reason"></span>
+      <label class="btn btn-small">Choose bank statement CSV<input type="file" id="bank-file-input" accept=".csv" style="display:none;" /></label>
+      <span id="bank-file-name" class="reason"></span>
+    </div>
+
+    <div id="mapping-section" style="display:none; margin-top:16px;">
+      <div id="invoices-mapping"></div>
+      <div id="bank-mapping"></div>
+      <div id="import-errors"></div>
+      <button class="btn btn-primary" id="import-btn" style="margin-top:10px;">Import and match</button>
+    </div>
+  </section>
+
+  <section class="card" id="dashboard-card" style="display:none;">
+    <div class="toolbar">
+      <h2 style="margin:0;">Dashboard</h2>
+      <button class="btn btn-primary" id="export-btn">Export reconciled CSV</button>
+    </div>
+    <div id="dashboard-content"></div>
   </section>
 
   <section class="card" id="review-card" style="display:none;">
@@ -47,9 +74,12 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="js/parsing.js"></script>
 <script src="js/sample-data.js"></script>
 <script src="js/matching.js"></script>
 <script src="js/state.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/export.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

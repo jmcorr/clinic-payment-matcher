@@ -56,6 +56,16 @@ test('reject then undo restores the suggestion to review state', function () {
   assert.strictEqual(suggestion(app, 'line-23').state, 'review');
 });
 
+test('undo snapshots are not corrupted by payments recorded after the snapshot', function () {
+  const app = State.createApp(invoices, bankLines);
+  const s = suggestion(app, 'line-26'); // partial payment, INV1020
+  State.accept(app, s.id); // snapshot taken before this; INV1020 now has 1 payment
+  const beforeUndo = invoice(app, 'INV1020').payments.length;
+  assert.strictEqual(beforeUndo, 1);
+  State.undo(app);
+  assert.strictEqual(invoice(app, 'INV1020').payments.length, 0, 'undo should restore the pre-accept (unpaid) state');
+});
+
 test('undo with an empty stack is a no-op that returns false', function () {
   const app = State.createApp(invoices, bankLines);
   assert.strictEqual(State.undo(app), false);

@@ -222,19 +222,31 @@
     };
   }
 
-  function applyMatchToInvoices(invoiceState, invoiceNumbers, depositAmountCents) {
+  function applyMatchToInvoices(invoiceState, invoiceNumbers, depositAmountCents, paymentMeta) {
+    paymentMeta = paymentMeta || {};
+    function recordPayment(inv, amount) {
+      inv.payments.push({
+        date: paymentMeta.date || null,
+        description: paymentMeta.description || '',
+        amount: amount,
+        reason: paymentMeta.reason || '',
+      });
+    }
     if (invoiceNumbers.length === 1) {
       var inv = invoiceState.get(invoiceNumbers[0]);
       var paidCents = Math.min(toCents(inv.balance), depositAmountCents);
       inv.amountPaid += paidCents / 100;
       inv.balance = Math.round((inv.balance - paidCents / 100) * 100) / 100;
       inv.status = inv.balance <= 0 ? 'Paid' : 'Partially paid';
+      recordPayment(inv, paidCents / 100);
     } else {
       invoiceNumbers.forEach(function (num) {
         var inv = invoiceState.get(num);
-        inv.amountPaid += inv.balance;
+        var amount = inv.balance;
+        inv.amountPaid += amount;
         inv.balance = 0;
         inv.status = 'Paid';
+        recordPayment(inv, amount);
       });
     }
   }
@@ -250,6 +262,7 @@
         amountPaid: 0,
         balance: inv.amount,
         status: 'Open',
+        payments: [],
       });
     });
     return map;
@@ -286,7 +299,11 @@
         : 'review';
 
       if (state === 'auto') {
-        applyMatchToInvoices(invoiceState, match.invoiceNumbers, toCents(line.amount));
+        applyMatchToInvoices(invoiceState, match.invoiceNumbers, toCents(line.amount), {
+          date: line.date,
+          description: line.description,
+          reason: match.reason,
+        });
       }
 
       suggestions.push({
@@ -318,7 +335,11 @@
     if (!suggestion) throw new Error('Suggestion not found: ' + suggestionId);
     var numbers = chosenInvoiceNumbers && chosenInvoiceNumbers.length ? chosenInvoiceNumbers : suggestion.invoiceNumbers;
     if (!numbers.length) throw new Error('No invoices chosen to accept for suggestion: ' + suggestionId);
-    applyMatchToInvoices(result.invoiceState, numbers, toCents(suggestion.amount));
+    applyMatchToInvoices(result.invoiceState, numbers, toCents(suggestion.amount), {
+      date: suggestion.date,
+      description: suggestion.description,
+      reason: suggestion.reason,
+    });
     suggestion.invoiceNumbers = numbers;
     suggestion.ambiguous = false;
     suggestion.state = 'matched';

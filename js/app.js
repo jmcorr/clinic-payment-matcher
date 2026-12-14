@@ -14,9 +14,12 @@
   var loadBtn = document.getElementById('load-sample-btn');
   var loadStatus = document.getElementById('load-status');
   var reviewCard = document.getElementById('review-card');
+  var dashboardCard = document.getElementById('dashboard-card');
   var undoBtn = document.getElementById('undo-btn');
   var resetBtn = document.getElementById('reset-btn');
+  var exportBtn = document.getElementById('export-btn');
   var toast = document.getElementById('toast');
+  var minutesPerLine = ClinicDashboard.DEFAULT_MINUTES_PER_LINE;
 
   function showToast(msg) {
     toast.textContent = msg;
@@ -44,6 +47,7 @@
       window.__clinicApp = app; // for manual inspection / future phases
       loadStatus.textContent = invoices.length + ' invoices and ' + bankLines.length + ' bank lines loaded.';
       reviewCard.style.display = '';
+      dashboardCard.style.display = '';
       render();
     }).catch(function (err) {
       loadStatus.textContent = 'Error: ' + err.message;
@@ -110,14 +114,15 @@
     );
   }
 
-  function tableShell(rows, emptyMessage) {
+  var SUGGESTION_HEADERS = ['Date', 'Description', 'Amount', 'Invoice(s)', 'Confidence', 'Reason', 'Actions'];
+
+  function tableShell(rows, emptyMessage, headers) {
     if (!rows.length) {
       return '<div class="empty-state">' + emptyMessage + '</div>';
     }
+    var headerCells = (headers || SUGGESTION_HEADERS).map(function (h) { return '<th>' + h + '</th>'; }).join('');
     return (
-      '<table><thead><tr>' +
-      '<th>Date</th><th>Description</th><th>Amount</th><th>Invoice(s)</th><th>Confidence</th><th>Reason</th><th>Actions</th>' +
-      '</tr></thead><tbody>' + rows.join('') + '</tbody></table>'
+      '<table><thead><tr>' + headerCells + '</tr></thead><tbody>' + rows.join('') + '</tbody></table>'
     );
   }
 
@@ -147,6 +152,7 @@
 
     undoBtn.disabled = app.undoStack.length === 0;
     attachRowHandlers();
+    renderDashboard();
   }
 
   function attachRowHandlers() {
@@ -240,4 +246,223 @@
       render();
     });
   }
+
+  // ---- Dashboard ----
+
+  function renderDashboard() {
+    if (!app) return;
+    var dash = ClinicDashboard.computeDashboard(app.result.invoices, app.bankLines, { minutesPerLine: minutesPerLine });
+    var hours = Math.floor(dash.timeSaved.totalMinutes / 60);
+    var mins = Math.round(dash.timeSaved.totalMinutes % 60);
+
+    var payerRows = dash.outstandingByPayer.map(function (p) {
+      return '<tr><td data-label="Payer">' + escapeHtml(p.payer) + '</td><td data-label="Outstanding">' + money(p.outstanding) + '</td></tr>';
+    });
+
+    var agingRows = dash.agingBuckets.map(function (b) {
+      return '<tr><td data-label="Bucket">' + b.label + '</td><td data-label="Invoices">' + b.count + '</td><td data-label="Total">' + money(b.total) + '</td></tr>';
+    });
+
+    document.getElementById('dashboard-content').innerHTML =
+      '<div class="dashboard-grid">' +
+      '<div class="stat-tile"><div class="stat-label">Total invoiced</div><div class="stat-value">' + money(dash.summary.totalInvoiced) + '</div></div>' +
+      '<div class="stat-tile"><div class="stat-label">Total collected</div><div class="stat-value">' + money(dash.summary.totalCollected) + '</div></div>' +
+      '<div class="stat-tile"><div class="stat-label">Total outstanding</div><div class="stat-value">' + money(dash.summary.totalOutstanding) + '</div></div>' +
+      '<div class="stat-tile"><div class="stat-label">Est. time saved</div><div class="stat-value">' + hours + 'h ' + mins + 'm</div>' +
+      '<div class="assumption-tag">Assumption: <input type="number" min="0" step="0.5" id="minutes-per-line-input" value="' + minutesPerLine + '" style="width:48px;" /> min/bank line × ' + dash.timeSaved.bankLineCount + ' lines</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="dashboard-columns">' +
+      '<div><h3>Outstanding by payer</h3>' + tableShell(payerRows, 'Nothing outstanding.', ['Payer', 'Outstanding']) + '</div>' +
+      '<div><h3>Overdue aging (as of ' + (dash.anchorDate || '—') + ')</h3>' + tableShell(agingRows, 'No bank statement loaded.', ['Bucket', 'Invoices', 'Total']) + '</div>' +
+      '</div>';
+
+    var minutesInput = document.getElementById('minutes-per-line-input');
+    if (minutesInput) {
+      minutesInput.addEventListener('change', function () {
+        var v = parseFloat(minutesInput.value);
+        minutesPerLine = isNaN(v) || v < 0 ? ClinicDashboard.DEFAULT_MINUTES_PER_LINE : v;
+        renderDashboard();
+      });
+    }
+  }
+
+  exportBtn.addEventListener('click', function () {
+    if (!app) return;
+    var csv = ClinicExport.toCsv(app.result.invoices);
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'clinic-payment-matcher-reconciled.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  // ---- CSV upload with column mapping ----
+
+  var INVOICE_FIELDS = [
+    { key: 'invoiceNumber', label: 'Invoice Number' },
+    { key: 'payer', label: 'Payer' },
+    { key: 'date', label: 'Invoice Date' },
+    { key: 'amount', label: 'Amount' },
+  ];
+  var BANK_FIELDS = [
+    { key: 'date', label: 'Date' },
+    { key: 'description', label: 'Description' },
+    { key: 'amount', label: 'Amount' },
+  ];
+
+  var upload = { invoices: null, bank: null }; // each holds { headers, dataRows, mapping, numberFormat, dateFormat }
+
+  function readFileRows(file) {
+    return file.text().then(function (text) {
+      var rows = ClinicParsing.parseCsvRows(text);
+      var headers = rows[0] || [];
+      var dataRows = rows.slice(1);
+      return { headers: headers, dataRows: dataRows };
+    });
+  }
+
+  function columnOptionsHtml(headers, selectedIndex) {
+    var opts = ['<option value="-1">-- select column --</option>'];
+    headers.forEach(function (h, i) {
+      var sel = i === selectedIndex ? 'selected' : '';
+      opts.push('<option value="' + i + '" ' + sel + '>' + escapeHtml(h || ('Column ' + (i + 1))) + '</option>');
+    });
+    return opts.join('');
+  }
+
+  function previewTableHtml(headers, dataRows) {
+    var sample = dataRows.slice(0, 5);
+    var headHtml = '<tr>' + headers.map(function (h, i) { return '<th>' + escapeHtml(h || ('Column ' + (i + 1))) + '</th>'; }).join('') + '</tr>';
+    var bodyHtml = sample.map(function (row) {
+      return '<tr>' + headers.map(function (h, i) { return '<td>' + escapeHtml(row[i] || '') + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    return '<div class="preview-table-wrap"><table><thead>' + headHtml + '</thead><tbody>' + bodyHtml + '</tbody></table></div>';
+  }
+
+  function renderMappingBlock(kind) {
+    var data = upload[kind];
+    var container = document.getElementById(kind + '-mapping');
+    if (!data) { container.innerHTML = ''; return; }
+    var fields = kind === 'invoices' ? INVOICE_FIELDS : BANK_FIELDS;
+    var fieldHtml = fields.map(function (f) {
+      return (
+        '<div class="mapping-field"><label>' + f.label + '</label>' +
+        '<select data-map-field="' + f.key + '" data-map-kind="' + kind + '">' + columnOptionsHtml(data.headers, data.mapping[f.key]) + '</select></div>'
+      );
+    }).join('');
+
+    var numberNote = data.numberFormat === 'ambiguous' ? ' (couldn’t auto-detect — please confirm)' : ' (auto-detected)';
+    var dateNote = data.dateFormat === 'ambiguous' ? ' (couldn’t auto-detect — please confirm)' : ' (auto-detected)';
+
+    container.innerHTML =
+      '<div class="mapping-block">' +
+      '<h4>' + (kind === 'invoices' ? 'Invoices' : 'Bank statement') + ' — map columns</h4>' +
+      '<div class="mapping-fields">' + fieldHtml + '</div>' +
+      '<div class="format-controls">' +
+      '<label>Number format' + numberNote + '<br/><select data-format-kind="' + kind + '" data-format-type="number">' +
+      '<option value="US"' + (data.numberFormat !== 'EU' ? ' selected' : '') + '>US (1,234.56)</option>' +
+      '<option value="EU"' + (data.numberFormat === 'EU' ? ' selected' : '') + '>EU (1.234,56)</option>' +
+      '</select></label>' +
+      '<label>Date format' + dateNote + '<br/><select data-format-kind="' + kind + '" data-format-type="date">' +
+      '<option value="MDY"' + (data.dateFormat === 'DMY' ? '' : ' selected') + '>MM/DD/YYYY</option>' +
+      '<option value="DMY"' + (data.dateFormat === 'DMY' ? ' selected' : '') + '>DD/MM/YYYY</option>' +
+      '</select></label>' +
+      '</div>' +
+      previewTableHtml(data.headers, data.dataRows) +
+      '</div>';
+
+    container.querySelectorAll('select[data-map-field]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        upload[sel.dataset.mapKind].mapping[sel.dataset.mapField] = parseInt(sel.value, 10);
+      });
+    });
+    container.querySelectorAll('select[data-format-kind]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var k = sel.dataset.formatKind;
+        if (sel.dataset.formatType === 'number') upload[k].numberFormat = sel.value;
+        else upload[k].dateFormat = sel.value;
+      });
+    });
+  }
+
+  function sampleColumnValues(dataRows, colIndex) {
+    return dataRows.slice(0, 15).map(function (row) { return row[colIndex]; }).filter(Boolean);
+  }
+
+  document.getElementById('invoices-file-input').addEventListener('change', function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    document.getElementById('invoices-file-name').textContent = file.name;
+    readFileRows(file).then(function (data) {
+      var mapping = ClinicParsing.detectInvoiceColumns(data.headers);
+      var numberFormat = ClinicParsing.detectNumberFormat(sampleColumnValues(data.dataRows, mapping.amount));
+      var dateFormat = ClinicParsing.detectDateFormat(sampleColumnValues(data.dataRows, mapping.date));
+      upload.invoices = {
+        headers: data.headers,
+        dataRows: data.dataRows,
+        mapping: mapping,
+        numberFormat: numberFormat === 'ambiguous' ? 'US' : numberFormat,
+        dateFormat: dateFormat === 'ambiguous' ? 'MDY' : dateFormat,
+      };
+      document.getElementById('mapping-section').style.display = '';
+      renderMappingBlock('invoices');
+    });
+  });
+
+  document.getElementById('bank-file-input').addEventListener('change', function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    document.getElementById('bank-file-name').textContent = file.name;
+    readFileRows(file).then(function (data) {
+      var mapping = ClinicParsing.detectBankColumns(data.headers);
+      var numberFormat = ClinicParsing.detectNumberFormat(sampleColumnValues(data.dataRows, mapping.amount));
+      var dateFormat = ClinicParsing.detectDateFormat(sampleColumnValues(data.dataRows, mapping.date));
+      upload.bank = {
+        headers: data.headers,
+        dataRows: data.dataRows,
+        mapping: mapping,
+        numberFormat: numberFormat === 'ambiguous' ? 'US' : numberFormat,
+        dateFormat: dateFormat === 'ambiguous' ? 'MDY' : dateFormat,
+      };
+      document.getElementById('mapping-section').style.display = '';
+      renderMappingBlock('bank');
+    });
+  });
+
+  document.getElementById('import-btn').addEventListener('click', function () {
+    var errorsEl = document.getElementById('import-errors');
+    if (!upload.invoices || !upload.bank) {
+      errorsEl.innerHTML = '<div class="error-list">Please choose both an invoices CSV and a bank statement CSV.</div>';
+      return;
+    }
+    var invResult = ClinicParsing.buildInvoices(upload.invoices.dataRows, upload.invoices.mapping, upload.invoices.numberFormat, upload.invoices.dateFormat);
+    var bankResult = ClinicParsing.buildBankLines(upload.bank.dataRows, upload.bank.mapping, upload.bank.numberFormat, upload.bank.dateFormat);
+
+    var allErrors = invResult.errors.map(function (e) { return 'Invoices row ' + e.row + ': ' + e.reason; })
+      .concat(bankResult.errors.map(function (e) { return 'Bank statement row ' + e.row + ': ' + e.reason; }));
+
+    if (allErrors.length) {
+      errorsEl.innerHTML = '<div class="error-list"><strong>' + allErrors.length + ' row(s) skipped:</strong><br/>' + allErrors.map(escapeHtml).join('<br/>') + '</div>';
+    } else {
+      errorsEl.innerHTML = '';
+    }
+
+    if (!invResult.valid.length || !bankResult.valid.length) {
+      errorsEl.innerHTML += '<div class="error-list">Not enough valid rows to import. Check the column mapping and format settings above.</div>';
+      return;
+    }
+
+    app = ClinicState.createApp(invResult.valid, bankResult.valid);
+    window.__clinicApp = app;
+    loadStatus.textContent = invResult.valid.length + ' invoices and ' + bankResult.valid.length + ' bank lines imported.';
+    reviewCard.style.display = '';
+    dashboardCard.style.display = '';
+    render();
+    showToast('Import complete.');
+  });
 })();

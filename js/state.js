@@ -10,7 +10,9 @@
   var Matcher = (typeof module !== 'undefined' && module.exports) ? require('./matching.js') : self.ClinicMatcher;
 
   function cloneResult(result) {
-    var invoicesCopy = result.invoices.map(function (inv) { return Object.assign({}, inv); });
+    var invoicesCopy = result.invoices.map(function (inv) {
+      return Object.assign({}, inv, { payments: inv.payments.map(function (p) { return Object.assign({}, p); }) });
+    });
     var suggestionsCopy = result.suggestions.map(function (s) {
       return Object.assign({}, s, { invoiceNumbers: s.invoiceNumbers.slice(), candidates: s.candidates.slice() });
     });

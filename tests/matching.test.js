@@ -147,6 +147,21 @@ test('rule d: partial payment is Needs review until accepted, then updates the b
   assert.strictEqual(invoice(result, 'INV1020').amountPaid, 300.0);
 });
 
+test('accepted matches record payment history (used by the CSV export)', function () {
+  const fresh = Matcher.runMatching(invoices, bankLines);
+  const auto = invoice(fresh, 'INV1001'); // rule-a auto match
+  assert.strictEqual(auto.payments.length, 1);
+  assert.strictEqual(auto.payments[0].amount, 120.0);
+  assert.strictEqual(auto.payments[0].description, 'CARLA WHITFEATHER CO-PAY INV1001');
+
+  const s = suggestionFor(fresh, 'line-26'); // partial payment
+  Matcher.acceptSuggestion(fresh, s.id);
+  const partial = invoice(fresh, 'INV1020');
+  assert.strictEqual(partial.payments.length, 1);
+  assert.strictEqual(partial.payments[0].amount, 300.0);
+  assert.ok(partial.payments[0].reason.toLowerCase().includes('partial'));
+});
+
 // ---- Rule e: possible bank fee ----
 test('rule e: small shortfall within tolerance is flagged as a possible bank fee', function () {
   const s = suggestionFor(result, 'line-27'); // INV1025 TAKESHI NAKAMORI PMT, 236.40 vs 240.00
